@@ -1,0 +1,31 @@
+{
+  "backends": [
+    {
+      "name": "local-vllm",
+      "type": "vllm",
+      "url": "http://localhost:8000",
+      "model": "mistralai/Mistral-7B-v0.1",
+      "api_key": "none"
+    },
+    {
+      "name": "local-ollama",
+      "type": "ollama",
+      "url": "http://localhost:11434",
+      "model": "llama3"
+    },
+    {
+      "name": "openai-gpt4o-mini",
+      "type": "openai",
+      "url": "https://api.openai.com",
+      "model": "gpt-4o-mini",
+      "api_key": "${OPENAI_API_KEY}"
+    }
+  ],
+  "thresholds": {
+    "p50_latency_ms": 300,
+    "p99_latency_ms": 2000,
+    "ttfb_ms": 500,
+    "min_rps": 2.0,
+    "concurrent_users": 5
+  }
+}

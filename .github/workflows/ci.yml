@@ -1,0 +1,46 @@
+name: AI Infra Validation CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 8 * * 1"   # every 6 hours
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run unit tests
+        run: pytest tests/ -v --tb=short
+
+      - name: Run mock validation suite
+        run: python validate.py --backend mock --samples 5 --concurrent 3 --export results.json
+
+      - name: Run regression simulation
+        run: |
+          python validate.py --backend mock --mock-latency 80 --export baseline.json
+          python validate.py --backend mock --mock-latency 120 --export current.json
+
+      - name: Upload validation artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validation-results-py${{ matrix.python-version }}
+          path: "*.json"
+          retention-days: 30
